@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riddles Game - Multilang</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #f0f0f0; text-align: center; padding: 30px; }
+    #game-box { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); max-width: 700px; margin: auto; }
+    button { padding: 10px 20px; margin: 10px; border:none; border-radius:5px; cursor:pointer; }
+    select, option { padding: 5px; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+<audio id="bg-music" src="background.mp3" loop></audio>
+<h1>Riddles Game</h1>
+<p>Choose language and try to solve the riddles!</p>
+<button onclick="document.getElementById('bg-music').play()">On Music</button>
+<button onclick="document.getElementById('bg-music').pause()">Off Music</button>
+<br><br>
+<select id="lang-select" onchange="changeLang()">
+    <option value="en">English</option>
+    <option value="ar">Arabic</option>
+    <option value="es">Spanish</option>
+</select><div id="game-box">
+    <div id="riddle">Press Next to see a riddle.</div>
+    <select id="answer-select">
+        <option value="">--Choose your answer--</option>
+    </select>
+    <br>
+    <button onclick="checkAnswer()">Check Answer</button>
+    <button onclick="nextRiddle()">Next</button>
+    <p id="feedback"></p>
+</div><script>
+const riddles = {
+    en: [
+        {q: "What has keys but can't open locks?", a: "piano", options: ["piano","door","car","keyboard"]},
+        {q: "What has a face and two hands but no arms or legs?", a: "clock", options: ["clock","mirror","watch","calendar"]},
+        {q: "What gets wetter the more it dries?", a: "towel", options: ["towel","water","sponge","ice"]},
+        // ... add 97 more English riddles with options
+    ],
+    ar: [
+        {q: "ما الشيء الذي له مفاتيح ولا يفتح أبواب؟", a: "بيانو", options: ["بيانو","باب","سيارة","لوحة مفاتيح"]},
+        {q: "ما الشيء الذي له وجه ويدان بدون ذراعين أو رجلين؟", a: "ساعة", options: ["ساعة","مرآة","منبه","تقويم"]},
+        {q: "ما الشيء الذي يبتل كلما جف؟", a: "منشفة", options: ["منشفة","ماء","اسفنجة","ثلج"]},
+        // ... add 97 more Arabic riddles with options
+    ],
+    es: [
+        {q: "¿Qué tiene llaves pero no puede abrir cerraduras?", a: "piano", options: ["piano","puerta","coche","teclado"]},
+        {q: "¿Qué tiene cara y dos manos pero no brazos ni piernas?", a: "reloj", options: ["reloj","espejo","cronómetro","calendario"]},
+        {q: "¿Qué se moja más cuanto más se seca?", a: "toalla", options: ["toalla","agua","esponja","hielo"]},
+        // ... add 97 more Spanish riddles with options
+    ]
+};
+
+let currentLang = 'en';
+let currentIndex = -1;
+
+function changeLang(){
+    currentLang = document.getElementById('lang-select').value;
+    nextRiddle();
+}
+
+function nextRiddle(){
+    const rList = riddles[currentLang];
+    currentIndex = (currentIndex + 1) % rList.length;
+    const riddle = rList[currentIndex];
+
+    document.getElementById('riddle').textContent = riddle.q;
+    const select = document.getElementById('answer-select');
+    select.innerHTML = '<option value="">--Choose your answer--</option>';
+    riddle.options.forEach(opt => {
+        const optionElem = document.createElement('option');
+        optionElem.value = opt;
+        optionElem.textContent = opt;
+        select.appendChild(optionElem);
+    });
+    document.getElementById('feedback').textContent = '';
+}
+
+function checkAnswer(){
+    const userAnswer = document.getElementById('answer-select').value;
+    if(!userAnswer){
+        document.getElementById('feedback').textContent = '⚠️ Optional: choose an answer or skip.';
+        return;
+    }
+    const correctAnswer = riddles[currentLang][currentIndex].a;
+    if(userAnswer === correctAnswer){
+        document.getElementById('feedback').textContent = '✅ Correct!';
+    } else {
+        document.getElementById('feedback').textContent = '❌ Wrong! Answer: ' + correctAnswer;
+    }
+}
+
+nextRiddle();
+</script></body>
+</html>
